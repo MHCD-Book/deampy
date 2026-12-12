@@ -195,6 +195,36 @@ def read_csv_cols_to_dictionary(file_name, delimiter=',', if_convert_float=False
     return dict_of_columns
 
 
+def read_csv_to_dict(file_name, delimiter=',', if_convert_float=False):
+    """ reads a csv file into a dictionary of dictionaries:
+    the first column values are the outer keys and the first row values are the inner keys.
+    :param file_name: the csv file name
+    :param delimiter: to separate by comma, use ',' and by tab, use '\t'
+    :param if_convert_float: set True to convert values to numbers (keys remain strings)
+    :returns a dictionary {row_key: {col_key: value}}
+    """
+    with open(file_name, "r", encoding='utf-8', errors='ignore') as file:
+        rows = [row for row in csv.reader(file, delimiter=delimiter)]
+
+    if len(rows) == 0:
+        return dict()
+
+    col_keys = rows[0][1:]
+    result = dict()
+    for row in rows[1:]:
+        if len(row) == 0:
+            continue
+        row_key = row[0]
+        if row_key in result:
+            raise ValueError("Key '{}' already exists in the dictionary.".format(row_key))
+        values = row[1:]
+        if if_convert_float:
+            values = _convert_to_float(values)
+        result[row_key] = dict(zip(col_keys, values))
+
+    return result
+
+
 def delete_file(file_name):
     os.remove(file_name)
 
