@@ -2130,6 +2130,7 @@ class CEA(_EconEval):
                      cep_x_label='Additional Effect',  cep_y_label='Additional Cost',
                      nmb_x_label='Willingness-To-Pay Threshold', nmb_y_label='Incremental Net Monetary Benefit',
                      delta_wtp=None, show_strategy_label_on_nmb_frontier=False,
+                     show_evpi=False,
                      file_name='cep-nmb.png', fig_size=(7, 3)):
         """
         produces a figure with 2 panels displaying
@@ -2152,6 +2153,7 @@ class CEA(_EconEval):
         :param nmb_y_label: (string) y-axis label for the NMB figure
         :param delta_wtp: (float) distance between the labels of WTP values shown on the x-axis
         :param show_strategy_label_on_nmb_frontier: (bool) set to True to show the strategy labels on the NMB frontier
+        :param show_evpi: (bool) set to True to show the evpi curve
         :param file_name: (string) the file name to save the figure as
         :param fig_size: (tuple) figure size
         """
@@ -2185,7 +2187,7 @@ class CEA(_EconEval):
             interval_type='c',
             grid_info='default',
             show_labels_on_frontier=show_strategy_label_on_nmb_frontier,
-            show_evpi=False)
+            show_evpi=show_evpi)
 
         output_figure(plt=f, file_name=file_name)
 
