@@ -12,12 +12,14 @@ from numpy.random import RandomState
 
 import deampy.format_functions as F
 from deampy.in_out_functions import write_csv
-from deampy.plots.econ_eval_plots import add_curves_to_ax, add_min_monte_carlo_samples_to_ax, add_grids
+from deampy.plots.econ_eval_plots import add_curves_to_ax, \
+    add_min_monte_carlo_samples_to_ax, add_grids
 from deampy.plots.plot_support import output_figure, add_labels_to_panels
 from deampy.statistics import SummaryStat, RatioOfMeansStatPaired
 from deampy.support.econ_eval_support import *
 from deampy.support.misc_classes import *
-from deampy.support.misc_functions import convert_lnl_to_prob, get_prob_x_greater_than_ys
+from deampy.support.misc_functions import convert_lnl_to_prob, \
+    get_prob_x_greater_than_ys
 
 Params = {
     'plot.legend.fontsize': 7,
@@ -1988,6 +1990,74 @@ class CEA(_EconEval):
                          frontier_line_width=Params['nmb.frontier.line_width'],
                          frontier_label_shift_x=Params['nmb.frontier.label.shift_x'],
                          frontier_label_shift_y=Params['nmb.frontier.label.shift_y'],
+                         grid_info=grid_info)
+
+    def add_evpi_curve_to_ax(self, ax,
+                             title='Expected Value of Perfect Information',
+                             x_label='Willingness-To-Pay Threshold',
+                             y_label='Expected Value of Perfect Information',
+                             y_range=None,
+                             y_axis_multiplier=1.0,
+                             y_axis_format_decimals=None,
+                             delta_wtp=None,
+                             color='k',
+                             label='EVPI',
+                             show_legend=True,
+                             legend_font_size_and_loc=None,
+                             grid_info=None):
+        """
+        adds the curve of expected value of perfect information (EVPI) to the provided ax.
+            For each WTP value, EVPI = E[max_i NMB_i] - max_i E[NMB_i], where i indexes strategies.
+            (Note that the curve displayed by setting show_evpi=True when plotting the incremental NMB lines
+            is the first term, the expected incremental NMB under perfect information.)
+        :param ax: axis
+        :param title: (string) title
+        :param x_label: (string) x-axis label
+        :param y_label: (string) y-axis label
+        :param y_range: (tuple) range of y-axis
+        :param y_axis_multiplier: (float) multiplier to scale the y-axis (e.g. 0.001 for thousands)
+        :param y_axis_format_decimals: (format, int) format and number of decimal places to show on the y-axis
+        :param delta_wtp: (float) distance between the labels of WTP values shown on the x-axis
+        :param color: color of the curve
+        :param label: (string) label of the curve to show in the legend
+        :param show_legend: (bool) if to show the legend
+        :param legend_font_size_and_loc: (tuple) (font size, location) for the legend
+        :param grid_info: (None or 'default', or tuple of (color, linestyle, linewidth, alpha))
+            if 'default is selected the tuple ('k', '--', 0.5, 0.2) is used
+        """
+
+        self._check_if_wtp_range_provided()
+
+        if not self._ifPaired:
+            raise ValueError('Calculating the EVPI curve when outcomes are not paired '
+                             'across strategies is not implemented.')
+
+        if legend_font_size_and_loc is None:
+            legend_font_size_and_loc = (
+                Params['plot.legend.fontsize'],
+                Params['plot.legend.loc']
+            )
+
+        # incremental costs and effects (rows: strategies, columns: simulation runs)
+        d_costs = np.array([s.dCostObs for s in self.strategies])
+        d_effects = np.array([s.dEffectObs for s in self.strategies])
+
+        evpi = []
+        for wtp in self.wtpValues:
+            nmbs = wtp * d_effects - d_costs
+            evpi.append(nmbs.max(axis=0).mean() - nmbs.mean(axis=1).max())
+
+        add_curves_to_ax(ax=ax,
+                         curves=[EVPI(xs=self.wtpValues, ys=evpi, label=label, color=color, linestyle='-')],
+                         x_range=[self.wtpValues[0], self.wtpValues[-1]],
+                         title=title, x_label=x_label,
+                         y_label=y_label, y_range=y_range, x_delta=delta_wtp,
+                         y_axis_format_decimals=y_axis_format_decimals,
+                         y_axis_multiplier=y_axis_multiplier,
+                         transparency_lines=Params['nmb.transparency'],
+                         show_legend=show_legend,
+                         legend_font_size_and_loc=legend_font_size_and_loc,
+                         curve_line_width=Params['nmb.line_width'],
                          grid_info=grid_info)
 
     def plot_acceptability_curves(self,

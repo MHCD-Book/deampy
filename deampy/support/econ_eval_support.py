@@ -296,9 +296,9 @@ class ExpHealthCurve(_Curve):
 class EVPI(_Curve):
     """ curve of expected value of perfect information """
 
-    def __init__(self, xs, ys, label, color, short_label=None):
+    def __init__(self, xs, ys, label, color, short_label=None, linestyle='dashdot'):
 
-        _Curve.__init__(self, label=label, color=color, short_label=short_label, linestyle='dashdot')
+        _Curve.__init__(self, label=label, color=color, short_label=short_label, linestyle=linestyle)
 
         self.xs = assert_np_list(obs=xs, error_message='x-values should be list or numpy.array')
         self.ys = assert_np_list(obs=ys, error_message='y-values should be list of numpy.array')
